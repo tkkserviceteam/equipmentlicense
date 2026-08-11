@@ -1511,7 +1511,7 @@ export default function Home() {
                 )
               }
               icon="▣"
-              text="GKG License 管理"
+              text="License 管理"
             />
           </aside>
 
