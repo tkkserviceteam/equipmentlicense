@@ -5,6 +5,9 @@ import {
   useMemo,
   useState,
   type CSSProperties,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
 } from "react";
 
 import { createClient } from "@/lib/supabase";
@@ -87,7 +90,7 @@ function getDaysRemaining(
   }
 
   const today = new Date();
-  const expire = new Date(expireDate);
+  const expire = new Date(`${expireDate}T00:00:00`);
 
   today.setHours(0, 0, 0, 0);
   expire.setHours(0, 0, 0, 0);
@@ -190,9 +193,7 @@ function formatDate(
   return `${parts[0]}/${parts[1]}/${parts[2]}`;
 }
 
-function mapLicense(
-  row: any
-): License {
+function mapLicense(row: any): License {
   return {
     id: row.id,
     customer: row.customer ?? "",
@@ -262,7 +263,9 @@ export default function Home() {
     useState("");
 
   const [statusFilter, setStatusFilter] =
-    useState<LicenseStatus | "all">("all");
+    useState<
+      LicenseStatus | "all"
+    >("all");
 
   const [loading, setLoading] =
     useState(true);
@@ -284,7 +287,9 @@ export default function Home() {
     useState<License | null>(null);
 
   const [form, setForm] =
-    useState<LicenseForm>(emptyForm);
+    useState<LicenseForm>(
+      emptyForm
+    );
 
   // -------------------------------------------------------
   // Update License
@@ -431,7 +436,8 @@ export default function Home() {
   const pendingLicenses = useMemo(() => {
     return licenses.filter(
       (license) =>
-        getStatus(license) !== "permanent"
+        getStatus(license) !==
+        "permanent"
     );
   }, [licenses]);
 
@@ -564,16 +570,22 @@ export default function Home() {
     setEditingLicense(license);
 
     setForm({
-      customer: license.customer,
-      userName: license.userName,
-      equipment: license.equipment,
-      model: license.model,
-      startDate: license.startDate,
+      customer:
+        license.customer,
+      userName:
+        license.userName,
+      equipment:
+        license.equipment,
+      model:
+        license.model,
+      startDate:
+        license.startDate,
       expireDate:
         license.expireDate ?? "",
       updateDate:
         license.updateDate ?? "",
-      remark: license.remark,
+      remark:
+        license.remark,
     });
 
     setShowFormModal(true);
@@ -604,6 +616,7 @@ export default function Home() {
       alert(
         "請填寫客戶名稱、授權用戶名、設備銘牌、機型及開始日期。"
       );
+
       return;
     }
 
@@ -823,6 +836,7 @@ export default function Home() {
       alert(
         "請選擇新的 License 到期日。"
       );
+
       return;
     }
 
@@ -836,6 +850,7 @@ export default function Home() {
       alert(
         "新的到期日與目前到期日相同，無需更新。"
       );
+
       return;
     }
 
@@ -1039,7 +1054,7 @@ export default function Home() {
   if (loading) {
     return (
       <>
-        <style jsx global>{`
+        <style>{`
           * {
             box-sizing: border-box;
           }
@@ -1064,18 +1079,24 @@ export default function Home() {
           style={{
             minHeight: "100vh",
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#f5f7fb",
+            alignItems:
+              "center",
+            justifyContent:
+              "center",
+            background:
+              "#f5f7fb",
             padding: 20,
           }}
         >
           <div
             style={{
-              background: "#ffffff",
+              background:
+                "#ffffff",
               borderRadius: 16,
-              padding: "32px 40px",
-              textAlign: "center",
+              padding:
+                "32px 40px",
+              textAlign:
+                "center",
               boxShadow:
                 "0 10px 35px rgba(15,23,42,.08)",
             }}
@@ -1119,7 +1140,7 @@ export default function Home() {
 
   return (
     <>
-      <style jsx global>{`
+      <style>{`
         * {
           box-sizing: border-box;
         }
@@ -1183,12 +1204,12 @@ export default function Home() {
         }
 
         .sidebar {
-          width: 220px;
+          width: 205px;
           flex-shrink: 0;
           background: #ffffff;
           border-right:
             1px solid #e5e7eb;
-          padding: 24px 14px;
+          padding: 22px 12px;
         }
 
         .content-area {
@@ -1197,7 +1218,8 @@ export default function Home() {
         }
 
         .content-inner {
-          padding: 28px 24px 50px;
+          padding:
+            25px 20px 45px;
         }
 
         .desktop-table {
@@ -1213,9 +1235,9 @@ export default function Home() {
           grid-template-columns:
             repeat(
               auto-fit,
-              minmax(190px, 1fr)
+              minmax(175px, 1fr)
             );
-          gap: 16px;
+          gap: 12px;
         }
 
         .dashboard-panels {
@@ -1225,32 +1247,43 @@ export default function Home() {
               auto-fit,
               minmax(300px, 1fr)
             );
-          gap: 18px;
+          gap: 15px;
         }
 
         .form-grid {
           display: grid;
           grid-template-columns:
             repeat(2, minmax(0, 1fr));
-          gap: 16px;
+          gap: 14px;
         }
 
         .history-summary {
           display: grid;
           grid-template-columns:
             repeat(3, 1fr);
-          gap: 12px;
+          gap: 10px;
         }
 
         .history-info-grid {
           display: grid;
           grid-template-columns:
             repeat(3, 1fr);
-          gap: 12px;
+          gap: 10px;
         }
 
         .mobile-bottom-nav {
           display: none;
+        }
+
+        @media (max-width: 1100px) {
+          .sidebar {
+            width: 185px;
+          }
+
+          .content-inner {
+            padding-left: 16px;
+            padding-right: 16px;
+          }
         }
 
         @media (max-width: 900px) {
@@ -1274,7 +1307,7 @@ export default function Home() {
 
           .content-inner {
             padding:
-              20px 16px 90px;
+              18px 14px 88px;
           }
 
           .mobile-bottom-nav {
@@ -1284,12 +1317,13 @@ export default function Home() {
             right: 0;
             bottom: 0;
             height: 68px;
-            background: rgba(
-              255,
-              255,
-              255,
-              0.96
-            );
+            background:
+              rgba(
+                255,
+                255,
+                255,
+                0.97
+              );
             backdrop-filter:
               blur(12px);
             border-top:
@@ -1309,8 +1343,10 @@ export default function Home() {
             color: #64748b;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            justify-content: center;
+            align-items:
+              center;
+            justify-content:
+              center;
             gap: 2px;
             font-size: 11px;
             font-weight: 700;
@@ -1330,7 +1366,7 @@ export default function Home() {
           .dashboard-stats {
             grid-template-columns:
               repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            gap: 9px;
           }
 
           .dashboard-panels {
@@ -1349,11 +1385,6 @@ export default function Home() {
             grid-template-columns: 1fr;
           }
 
-          .history-summary {
-            grid-template-columns:
-              repeat(3, 1fr);
-          }
-
           .history-info-grid {
             grid-template-columns: 1fr;
           }
@@ -1362,11 +1393,11 @@ export default function Home() {
         @media (max-width: 480px) {
           .content-inner {
             padding:
-              16px 12px 88px;
+              15px 10px 88px;
           }
 
           .dashboard-stats {
-            gap: 8px;
+            gap: 7px;
           }
 
           .history-summary {
@@ -1378,7 +1409,8 @@ export default function Home() {
       <main
         style={{
           minHeight: "100vh",
-          background: "#f5f7fb",
+          background:
+            "#f5f7fb",
         }}
       >
         {/* =================================================
@@ -1390,23 +1422,25 @@ export default function Home() {
             style={{
               maxWidth: 1500,
               margin:
-                "14px auto 0",
+                "12px auto 0",
               padding:
-                "0 16px",
+                "0 14px",
             }}
           >
             <div
               style={{
                 padding:
-                  "12px 14px",
+                  "11px 13px",
                 borderRadius: 10,
                 background:
                   "#fee2e2",
-                color: "#b91c1c",
+                color:
+                  "#b91c1c",
                 border:
                   "1px solid #fecaca",
                 fontSize: 13,
-                display: "flex",
+                display:
+                  "flex",
                 alignItems:
                   "center",
                 justifyContent:
@@ -1450,7 +1484,7 @@ export default function Home() {
           className="responsive-main"
         >
           {/* =================================================
-              Sidebar Desktop
+              Sidebar
           ================================================= */}
 
           <aside
@@ -1458,11 +1492,12 @@ export default function Home() {
           >
             <div
               style={{
-                color: "#94a3b8",
-                fontSize: 11,
+                color:
+                  "#94a3b8",
+                fontSize: 10,
                 fontWeight: 800,
                 padding:
-                  "0 12px 10px",
+                  "0 10px 9px",
                 letterSpacing: 1,
               }}
             >
@@ -1534,13 +1569,13 @@ export default function Home() {
                 <>
                   <div
                     style={{
-                      marginBottom: 22,
+                      marginBottom: 19,
                     }}
                   >
                     <h1
                       style={{
                         margin: 0,
-                        fontSize: 28,
+                        fontSize: 27,
                         fontWeight: 900,
                       }}
                     >
@@ -1550,10 +1585,10 @@ export default function Home() {
                     <p
                       style={{
                         margin:
-                          "7px 0 0",
+                          "6px 0 0",
                         color:
                           "#64748b",
-                        fontSize: 14,
+                        fontSize: 13,
                       }}
                     >
                       即時掌握設備 License 授權狀態與驗收進度
@@ -1563,7 +1598,7 @@ export default function Home() {
                   <div
                     className="dashboard-stats"
                     style={{
-                      marginBottom: 24,
+                      marginBottom: 20,
                     }}
                   >
                     <StatCard
@@ -1666,7 +1701,8 @@ export default function Home() {
                   >
                     <div
                       style={{
-                        padding: 16,
+                        padding:
+                          13,
                         borderBottom:
                           "1px solid #e5e7eb",
                       }}
@@ -1774,12 +1810,13 @@ export default function Home() {
                   >
                     <div
                       style={{
-                        padding: 16,
+                        padding:
+                          13,
                         borderBottom:
                           "1px solid #e5e7eb",
                         display:
                           "flex",
-                        gap: 10,
+                        gap: 8,
                         flexWrap:
                           "wrap",
                       }}
@@ -1801,7 +1838,7 @@ export default function Home() {
                         style={{
                           ...searchInputStyle,
                           flex: 1,
-                          minWidth: 220,
+                          minWidth: 200,
                         }}
                       />
 
@@ -2079,13 +2116,14 @@ function LicenseTable({
   return (
     <div
       style={{
-        overflowX: "auto",
+        overflowX:
+          "auto",
       }}
     >
       <table
         style={{
           width: "100%",
-          minWidth: 1450,
+          minWidth: 1050,
           borderCollapse:
             "collapse",
         }}
@@ -2099,8 +2137,13 @@ function LicenseTable({
                 "left",
             }}
           >
-            <th style={thStyle}>
-              客戶名稱
+            <th
+              style={{
+                ...thStyle,
+                minWidth: 150,
+              }}
+            >
+              客戶 / 授權狀態
             </th>
 
             <th style={thStyle}>
@@ -2124,11 +2167,7 @@ function LicenseTable({
             </th>
 
             <th style={thStyle}>
-              更新授權日期
-            </th>
-
-            <th style={thStyle}>
-              狀態
+              更新日期
             </th>
 
             <th style={thStyle}>
@@ -2139,7 +2178,12 @@ function LicenseTable({
               更新歷程
             </th>
 
-            <th style={thStyle}>
+            <th
+              style={{
+                ...thStyle,
+                minWidth: 190,
+              }}
+            >
               操作
             </th>
           </tr>
@@ -2180,45 +2224,121 @@ function LicenseTable({
                       "1px solid #f1f5f9",
                   }}
                 >
-                  <td
-                    style={
-                      tdStyle
-                    }
-                  >
-                    <strong>
-                      {
-                        license.customer
-                      }
-                    </strong>
-                  </td>
+                  {/* =================================================
+                      Customer + Status
+                  ================================================= */}
 
                   <td
-                    style={
-                      tdStyle
-                    }
+                    style={{
+                      ...tdStyle,
+                      verticalAlign:
+                        "middle",
+                    }}
                   >
-                    {
-                      license.userName
-                    }
+                    <div
+                      style={{
+                        minWidth: 0,
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontWeight: 900,
+                          fontSize: 13,
+                          color:
+                            "#172033",
+                          lineHeight:
+                            1.4,
+                        }}
+                      >
+                        {
+                          license.customer
+                        }
+                      </div>
+
+                      <div
+                        style={{
+                          marginTop: 5,
+                        }}
+                      >
+                        <StatusBadge
+                          status={
+                            status
+                          }
+                          colors={
+                            colors
+                          }
+                        />
+                      </div>
+                    </div>
+                  </td>
+
+                  {/* =================================================
+                      Mechanical Username
+                  ================================================= */}
+
+                  <td
+                    style={{
+                      ...tdStyle,
+                      maxWidth: 180,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily:
+                          '"Cascadia Mono", "Consolas", "SFMono-Regular", monospace',
+                        fontSize: 11,
+                        fontWeight: 700,
+                        lineHeight: 1.45,
+                        color:
+                          "#334155",
+                        overflowWrap:
+                          "anywhere",
+                        wordBreak:
+                          "break-all",
+                      }}
+                      title={
+                        license.userName
+                      }
+                    >
+                      {
+                        license.userName
+                      }
+                    </div>
+                  </td>
+
+                  {/* =================================================
+                      Equipment
+                  ================================================= */}
+
+                  <td
+                    style={{
+                      ...tdStyle,
+                      maxWidth: 155,
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontFamily:
+                          '"Cascadia Mono", "Consolas", "SFMono-Regular", monospace',
+                        fontWeight: 800,
+                        fontSize: 11,
+                        overflowWrap:
+                          "anywhere",
+                        wordBreak:
+                          "break-all",
+                      }}
+                    >
+                      {
+                        license.equipment
+                      }
+                    </div>
                   </td>
 
                   <td
                     style={{
                       ...tdStyle,
-                      fontFamily:
-                        "monospace",
                       fontWeight: 700,
                     }}
-                  >
-                    {
-                      license.equipment
-                    }
-                  </td>
-
-                  <td
-                    style={
-                      tdStyle
-                    }
                   >
                     {
                       license.model
@@ -2267,21 +2387,6 @@ function LicenseTable({
                       tdStyle
                     }
                   >
-                    <StatusBadge
-                      status={
-                        status
-                      }
-                      colors={
-                        colors
-                      }
-                    />
-                  </td>
-
-                  <td
-                    style={
-                      tdStyle
-                    }
-                  >
                     {formatDate(
                       license.acceptanceDate
                     )}
@@ -2316,9 +2421,11 @@ function LicenseTable({
                   </td>
 
                   <td
-                    style={
-                      tdStyle
-                    }
+                    style={{
+                      ...tdStyle,
+                      whiteSpace:
+                        "normal",
+                    }}
                   >
                     <ActionButtons
                       license={
@@ -2398,9 +2505,9 @@ function LicenseCards({
   return (
     <div
       style={{
-        padding: 12,
+        padding: 10,
         display: "grid",
-        gap: 12,
+        gap: 10,
       }}
     >
       {data.map(
@@ -2438,17 +2545,19 @@ function LicenseCards({
                 border:
                   "1px solid #e2e8f0",
                 borderRadius:
-                  14,
+                  13,
                 overflow:
                   "hidden",
               }}
             >
-              {/* Card Header */}
+              {/* =================================================
+                  Card Header
+              ================================================= */}
 
               <div
                 style={{
                   padding:
-                    "14px 14px 12px",
+                    "12px 13px 11px",
                   background:
                     "#f8fafc",
                   borderBottom:
@@ -2463,22 +2572,25 @@ function LicenseCards({
                       "space-between",
                     alignItems:
                       "flex-start",
-                    gap: 10,
+                    gap: 9,
                   }}
                 >
                   <div
                     style={{
                       minWidth: 0,
+                      flex: 1,
                     }}
                   >
                     <div
                       style={{
                         fontSize:
-                          16,
+                          15,
                         fontWeight:
                           900,
                         color:
                           "#172033",
+                        lineHeight:
+                          1.4,
                       }}
                     >
                       {
@@ -2486,14 +2598,44 @@ function LicenseCards({
                       }
                     </div>
 
+                    {/* 狀態直接放在客戶名稱下方 */}
+
                     <div
                       style={{
                         marginTop:
-                          4,
+                          5,
+                      }}
+                    >
+                      <StatusBadge
+                        status={
+                          status
+                        }
+                        colors={
+                          colors
+                        }
+                      />
+                    </div>
+
+                    {/* 機械碼 */}
+
+                    <div
+                      style={{
+                        marginTop:
+                          7,
+                        fontFamily:
+                          '"Cascadia Mono", "Consolas", "SFMono-Regular", monospace',
                         fontSize:
-                          13,
+                          10,
+                        fontWeight:
+                          700,
                         color:
-                          "#64748b",
+                          "#475569",
+                        lineHeight:
+                          1.45,
+                        overflowWrap:
+                          "anywhere",
+                        wordBreak:
+                          "break-all",
                       }}
                     >
                       {
@@ -2501,23 +2643,16 @@ function LicenseCards({
                       }
                     </div>
                   </div>
-
-                  <StatusBadge
-                    status={
-                      status
-                    }
-                    colors={
-                      colors
-                    }
-                  />
                 </div>
               </div>
 
-              {/* Main Info */}
+              {/* =================================================
+                  Main Info
+              ================================================= */}
 
               <div
                 style={{
-                  padding: 14,
+                  padding: 12,
                 }}
               >
                 <MobileInfoGrid>
@@ -2587,9 +2722,9 @@ function LicenseCards({
                   <div
                     style={{
                       marginTop:
-                        14,
+                        12,
                       padding:
-                        "10px 12px",
+                        "9px 10px",
                       background:
                         "#f8fafc",
                       borderRadius:
@@ -2623,9 +2758,9 @@ function LicenseCards({
                     width:
                       "100%",
                     marginTop:
-                      14,
+                      11,
                     padding:
-                      "10px 12px",
+                      "9px 11px",
                     border:
                       "1px solid #c7d2fe",
                     background:
@@ -2651,7 +2786,7 @@ function LicenseCards({
                 <div
                   style={{
                     marginTop:
-                      10,
+                      9,
                   }}
                 >
                   <ActionButtons
@@ -2726,8 +2861,10 @@ function ActionButtons({
         gridTemplateColumns:
           mobile
             ? "repeat(2, minmax(0, 1fr))"
-            : "none",
-        gap: 7,
+            : "repeat(2, minmax(0, auto))",
+        gap: 6,
+        justifyContent:
+          "start",
       }}
     >
       {showPendingActions &&
@@ -2750,7 +2887,7 @@ function ActionButtons({
                   "#15803d",
                 minHeight:
                   mobile
-                    ? 42
+                    ? 40
                     : undefined,
               }}
             >
@@ -2773,7 +2910,7 @@ function ActionButtons({
                   "#1d4ed8",
                 minHeight:
                   mobile
-                    ? 42
+                    ? 40
                     : undefined,
               }}
             >
@@ -2790,7 +2927,7 @@ function ActionButtons({
           ...actionButton,
           minHeight:
             mobile
-              ? 42
+              ? 40
               : undefined,
         }}
       >
@@ -2813,7 +2950,7 @@ function ActionButtons({
             "#dc2626",
           minHeight:
             mobile
-              ? 42
+              ? 40
               : undefined,
         }}
       >
@@ -2830,7 +2967,7 @@ function ActionButtons({
 function MobileInfoGrid({
   children,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <div
@@ -2838,7 +2975,7 @@ function MobileInfoGrid({
         display: "grid",
         gridTemplateColumns:
           "repeat(2, minmax(0, 1fr))",
-        gap: 10,
+        gap: 8,
       }}
     >
       {children}
@@ -2852,7 +2989,7 @@ function MobileInfo({
   mono = false,
 }: {
   label: string;
-  value: React.ReactNode;
+  value: ReactNode;
   mono?: boolean;
 }) {
   return (
@@ -2862,9 +2999,9 @@ function MobileInfo({
           "#f8fafc",
         border:
           "1px solid #e2e8f0",
-        borderRadius: 9,
+        borderRadius: 8,
         padding:
-          "9px 10px",
+          "8px 9px",
         minWidth: 0,
       }}
     >
@@ -2874,7 +3011,7 @@ function MobileInfo({
             "#64748b",
           fontSize: 10,
           fontWeight: 700,
-          marginBottom: 4,
+          marginBottom: 3,
         }}
       >
         {label}
@@ -2884,14 +3021,20 @@ function MobileInfo({
         style={{
           color:
             "#334155",
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: 800,
           overflowWrap:
             "anywhere",
+          wordBreak:
+            mono
+              ? "break-all"
+              : undefined,
           fontFamily:
             mono
-              ? "monospace"
+              ? '"Cascadia Mono", "Consolas", "SFMono-Regular", monospace'
               : undefined,
+          lineHeight:
+            1.45,
         }}
       >
         {value}
@@ -2920,6 +3063,7 @@ function RemainingDays({
         style={{
           color:
             "#16a34a",
+          fontSize: 12,
         }}
       >
         ∞ 永久
@@ -2928,7 +3072,16 @@ function RemainingDays({
   }
 
   if (days === null) {
-    return <span>-</span>;
+    return (
+      <span
+        style={{
+          color:
+            "#64748b",
+        }}
+      >
+        -
+      </span>
+    );
   }
 
   if (days < 0) {
@@ -2937,6 +3090,7 @@ function RemainingDays({
         style={{
           color:
             "#dc2626",
+          fontSize: 12,
         }}
       >
         已過期{" "}
@@ -2951,6 +3105,7 @@ function RemainingDays({
         style={{
           color:
             "#d97706",
+          fontSize: 12,
         }}
       >
         {days} 天
@@ -2963,6 +3118,7 @@ function RemainingDays({
       style={{
         color:
           "#2563eb",
+        fontSize: 12,
       }}
     >
       {days} 天
@@ -2992,10 +3148,10 @@ function StatusBadge({
         justifyContent:
           "center",
         padding:
-          "5px 9px",
+          "3px 7px",
         borderRadius:
           999,
-        fontSize: 11,
+        fontSize: 10,
         fontWeight: 800,
         whiteSpace:
           "nowrap",
@@ -3017,7 +3173,7 @@ function EmptyState() {
     <div
       style={{
         padding:
-          "55px 20px",
+          "45px 20px",
         textAlign:
           "center",
         color:
@@ -3026,8 +3182,8 @@ function EmptyState() {
     >
       <div
         style={{
-          fontSize: 36,
-          marginBottom: 10,
+          fontSize: 34,
+          marginBottom: 9,
         }}
       >
         ▣
@@ -3071,8 +3227,8 @@ function FormModal({
     | License
     | null;
   form: LicenseForm;
-  setForm: React.Dispatch<
-    React.SetStateAction<LicenseForm>
+  setForm: Dispatch<
+    SetStateAction<LicenseForm>
   >;
   onClose: () => void;
   onSave: () => void;
@@ -3109,8 +3265,7 @@ function FormModal({
             "auto",
           background:
             "#ffffff",
-          borderRadius:
-            16,
+          borderRadius: 16,
           boxShadow:
             "0 20px 60px rgba(15,23,42,.25)",
         }}
@@ -3120,7 +3275,7 @@ function FormModal({
         <div
           style={{
             padding:
-              "18px 20px",
+              "17px 19px",
             borderBottom:
               "1px solid #e5e7eb",
             display:
@@ -3184,7 +3339,7 @@ function FormModal({
 
         <div
           style={{
-            padding: 20,
+            padding: 19,
           }}
         >
           <div className="form-grid">
@@ -3209,7 +3364,7 @@ function FormModal({
               value={
                 form.userName
               }
-              placeholder="例如：王小明"
+              placeholder="輸入機械碼"
               onChange={(
                 value
               ) =>
@@ -3346,7 +3501,7 @@ function FormModal({
         <div
           style={{
             padding:
-              "14px 20px",
+              "13px 19px",
             background:
               "#f8fafc",
             borderTop:
@@ -3355,7 +3510,7 @@ function FormModal({
               "flex",
             justifyContent:
               "flex-end",
-            gap: 9,
+            gap: 8,
             position:
               "sticky",
             bottom: 0,
@@ -3451,6 +3606,12 @@ function FormField({
         style={{
           ...inputStyle,
           marginTop: 7,
+          fontFamily:
+            label.includes(
+              "用戶名"
+            )
+              ? '"Cascadia Mono", "Consolas", monospace'
+              : undefined,
         }}
       />
     </label>
@@ -3503,8 +3664,7 @@ function UpdateLicenseModal({
             "auto",
           background:
             "#ffffff",
-          borderRadius:
-            16,
+          borderRadius: 16,
           boxShadow:
             "0 20px 60px rgba(15,23,42,.25)",
         }}
@@ -3512,7 +3672,7 @@ function UpdateLicenseModal({
         <div
           style={{
             padding:
-              "18px 20px",
+              "17px 19px",
             borderBottom:
               "1px solid #e5e7eb",
             display:
@@ -3566,7 +3726,7 @@ function UpdateLicenseModal({
 
         <div
           style={{
-            padding: 20,
+            padding: 19,
           }}
         >
           <div
@@ -3575,11 +3735,10 @@ function UpdateLicenseModal({
                 "#f8fafc",
               border:
                 "1px solid #e2e8f0",
-              borderRadius:
-                10,
-              padding: 14,
+              borderRadius: 10,
+              padding: 13,
               marginBottom:
-                18,
+                17,
             }}
           >
             <div
@@ -3620,9 +3779,18 @@ function UpdateLicenseModal({
                 license.customer
               }
               {" / "}
-              {
-                license.userName
-              }
+              <span
+                style={{
+                  fontFamily:
+                    '"Cascadia Mono", "Consolas", monospace',
+                  overflowWrap:
+                    "anywhere",
+                }}
+              >
+                {
+                  license.userName
+                }
+              </span>
               {" / "}
               {
                 license.model
@@ -3633,7 +3801,7 @@ function UpdateLicenseModal({
           <div
             style={{
               marginBottom:
-                16,
+                15,
             }}
           >
             <label
@@ -3666,7 +3834,7 @@ function UpdateLicenseModal({
           <div
             style={{
               marginBottom:
-                16,
+                15,
             }}
           >
             <label
@@ -3699,7 +3867,7 @@ function UpdateLicenseModal({
           <div
             style={{
               marginBottom:
-                16,
+                15,
             }}
           >
             <label
@@ -3749,7 +3917,7 @@ function UpdateLicenseModal({
         <div
           style={{
             padding:
-              "14px 20px",
+              "13px 19px",
             background:
               "#f8fafc",
             borderTop:
@@ -3758,7 +3926,7 @@ function UpdateLicenseModal({
               "flex",
             justifyContent:
               "flex-end",
-            gap: 9,
+            gap: 8,
           }}
         >
           <button
@@ -3815,7 +3983,9 @@ function HistoryModal({
 }) {
   return (
     <ModalOverlay
-      onClose={onClose}
+      onClose={
+        onClose
+      }
       zIndex={80}
     >
       <div
@@ -3828,8 +3998,7 @@ function HistoryModal({
             "hidden",
           background:
             "#ffffff",
-          borderRadius:
-            16,
+          borderRadius: 16,
           boxShadow:
             "0 20px 60px rgba(15,23,42,.25)",
           display:
@@ -3843,7 +4012,7 @@ function HistoryModal({
         <div
           style={{
             padding:
-              "18px 20px",
+              "17px 19px",
             borderBottom:
               "1px solid #e5e7eb",
             display:
@@ -3912,7 +4081,7 @@ function HistoryModal({
         <div
           style={{
             padding:
-              "14px 20px",
+              "13px 19px",
             background:
               "#f8fafc",
             borderBottom:
@@ -3951,7 +4120,7 @@ function HistoryModal({
           style={{
             overflowY:
               "auto",
-            padding: 20,
+            padding: 19,
           }}
         >
           {history.length ===
@@ -3959,7 +4128,7 @@ function HistoryModal({
             <div
               style={{
                 padding:
-                  "50px 20px",
+                  "45px 20px",
                 textAlign:
                   "center",
                 color:
@@ -4000,7 +4169,7 @@ function HistoryModal({
               style={{
                 display:
                   "grid",
-                gap: 14,
+                gap: 12,
               }}
             >
               {history.map(
@@ -4013,8 +4182,8 @@ function HistoryModal({
                       border:
                         "1px solid #e2e8f0",
                       borderRadius:
-                        12,
-                      padding: 15,
+                        11,
+                      padding: 14,
                       background:
                         "#ffffff",
                     }}
@@ -4029,7 +4198,7 @@ function HistoryModal({
                           "center",
                         gap: 10,
                         marginBottom:
-                          13,
+                          12,
                       }}
                     >
                       <div
@@ -4087,9 +4256,9 @@ function HistoryModal({
                       <div
                         style={{
                           marginTop:
-                            12,
+                            11,
                           padding:
-                            "10px 12px",
+                            "9px 11px",
                           background:
                             "#f8fafc",
                           borderRadius:
@@ -4122,7 +4291,7 @@ function HistoryModal({
         <div
           style={{
             padding:
-              "12px 20px",
+              "11px 19px",
             background:
               "#f8fafc",
             borderTop:
@@ -4161,16 +4330,14 @@ function HistorySummary({
   value: string;
 }) {
   return (
-    <div>
-      <div
-        style={{
-          color:
-            "#64748b",
-          fontSize: 10,
-        }}
-      >
-        {label}
-      </div>
+    <div
+      style={{
+        color:
+          "#64748b",
+        fontSize: 10,
+      }}
+    >
+      {label}
 
       <div
         style={{
@@ -4212,7 +4379,7 @@ function HistoryInfo({
             : "1px solid #e2e8f0",
         borderRadius: 8,
         padding:
-          "10px 12px",
+          "9px 11px",
       }}
     >
       <div
@@ -4254,7 +4421,7 @@ function ModalOverlay({
   onClose,
   zIndex,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   onClose?: () => void;
   zIndex: number;
 }) {
@@ -4264,11 +4431,13 @@ function ModalOverlay({
         onClose
       }
       style={{
-        position: "fixed",
+        position:
+          "fixed",
         inset: 0,
         background:
           "rgba(15,23,42,.5)",
-        display: "flex",
+        display:
+          "flex",
         alignItems:
           "center",
         justifyContent:
@@ -4283,7 +4452,8 @@ function ModalOverlay({
         }
         style={{
           width: "100%",
-          display: "flex",
+          display:
+            "flex",
           justifyContent:
             "center",
         }}
@@ -4316,32 +4486,34 @@ function StatCard({
           "#ffffff",
         border:
           "1px solid #e5e7eb",
-        borderRadius: 14,
-        padding: 17,
-        display: "flex",
+        borderRadius: 13,
+        padding: 14,
+        display:
+          "flex",
         alignItems:
           "center",
-        gap: 12,
+        gap: 10,
         minWidth: 0,
       }}
     >
       <div
         style={{
-          width: 42,
-          height: 42,
+          width: 39,
+          height: 39,
           flexShrink: 0,
-          borderRadius: 11,
+          borderRadius: 10,
           background:
             "#eff6ff",
           color:
             "#2563eb",
-          display: "flex",
+          display:
+            "flex",
           alignItems:
             "center",
           justifyContent:
             "center",
           fontWeight: 900,
-          fontSize: 18,
+          fontSize: 17,
         }}
       >
         {icon}
@@ -4356,7 +4528,7 @@ function StatCard({
           style={{
             color:
               "#64748b",
-            fontSize: 12,
+            fontSize: 11,
             fontWeight: 700,
           }}
         >
@@ -4365,7 +4537,7 @@ function StatCard({
 
         <div
           style={{
-            fontSize: 25,
+            fontSize: 24,
             fontWeight: 900,
             marginTop: 1,
           }}
@@ -4414,15 +4586,15 @@ function DashboardCard({
           "#ffffff",
         border:
           "1px solid #e5e7eb",
-        borderRadius: 14,
-        padding: 21,
+        borderRadius: 13,
+        padding: 19,
       }}
     >
       <div
         style={{
           color:
             "#64748b",
-          fontSize: 13,
+          fontSize: 12,
           fontWeight: 700,
         }}
       >
@@ -4431,8 +4603,8 @@ function DashboardCard({
 
       <div
         style={{
-          marginTop: 7,
-          fontSize: 34,
+          marginTop: 6,
+          fontSize: 32,
           fontWeight: 900,
         }}
       >
@@ -4443,7 +4615,7 @@ function DashboardCard({
         style={{
           color:
             "#64748b",
-          fontSize: 13,
+          fontSize: 12,
           marginTop: 3,
         }}
       >
@@ -4455,7 +4627,7 @@ function DashboardCard({
           onClick
         }
         style={{
-          marginTop: 17,
+          marginTop: 15,
           border:
             "1px solid #2563eb",
           background:
@@ -4464,7 +4636,7 @@ function DashboardCard({
             "#1d4ed8",
           borderRadius: 8,
           padding:
-            "9px 13px",
+            "8px 12px",
           fontWeight: 800,
           cursor:
             "pointer",
@@ -4492,13 +4664,14 @@ function PageHeader({
   return (
     <div
       style={{
-        marginBottom: 18,
-        display: "flex",
+        marginBottom: 16,
+        display:
+          "flex",
         justifyContent:
           "space-between",
         alignItems:
           "flex-end",
-        gap: 12,
+        gap: 10,
       }}
     >
       <div
@@ -4509,7 +4682,7 @@ function PageHeader({
         <h1
           style={{
             margin: 0,
-            fontSize: 27,
+            fontSize: 26,
             fontWeight: 900,
           }}
         >
@@ -4519,10 +4692,10 @@ function PageHeader({
         <p
           style={{
             margin:
-              "6px 0 0",
+              "5px 0 0",
             color:
               "#64748b",
-            fontSize: 13,
+            fontSize: 12,
           }}
         >
           {description}
@@ -4536,12 +4709,12 @@ function PageHeader({
             "#ffffff",
           border:
             "1px solid #e5e7eb",
-          borderRadius: 10,
+          borderRadius: 9,
           padding:
-            "8px 12px",
+            "7px 10px",
           color:
             "#475569",
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: 800,
         }}
       >
@@ -4586,25 +4759,26 @@ function NavButton({
             ? "#1d4ed8"
             : "#475569",
         padding:
-          "11px 12px",
-        display: "flex",
+          "10px 10px",
+        display:
+          "flex",
         alignItems:
           "center",
-        gap: 10,
+        gap: 9,
         cursor:
           "pointer",
         fontWeight:
           active
             ? 800
             : 600,
-        marginBottom: 5,
+        marginBottom: 4,
         textAlign:
           "left",
       }}
     >
       <span
         style={{
-          width: 22,
+          width: 21,
           textAlign:
             "center",
           fontWeight: 900,
@@ -4626,18 +4800,19 @@ function NavButton({
         badge > 0 && (
           <span
             style={{
-              minWidth: 22,
-              height: 22,
+              minWidth: 21,
+              height: 21,
               padding:
-                "0 6px",
+                "0 5px",
               borderRadius:
                 999,
               background:
                 "#dc2626",
               color:
                 "#ffffff",
-              fontSize: 11,
-              display: "flex",
+              fontSize: 10,
+              display:
+                "flex",
               alignItems:
                 "center",
               justifyContent:
@@ -4735,14 +4910,15 @@ const primaryButton: CSSProperties =
     border: "none",
     borderRadius: 9,
     padding:
-      "10px 16px",
+      "9px 15px",
     background:
       "#2563eb",
     color:
       "#ffffff",
     fontWeight: 800,
-    cursor: "pointer",
-    minHeight: 40,
+    cursor:
+      "pointer",
+    minHeight: 39,
   };
 
 const secondaryButton: CSSProperties =
@@ -4755,10 +4931,11 @@ const secondaryButton: CSSProperties =
       "#334155",
     borderRadius: 8,
     padding:
-      "9px 15px",
+      "8px 14px",
     fontWeight: 800,
-    cursor: "pointer",
-    minHeight: 40,
+    cursor:
+      "pointer",
+    minHeight: 39,
   };
 
 const cardStyle: CSSProperties =
@@ -4767,7 +4944,7 @@ const cardStyle: CSSProperties =
       "#ffffff",
     border:
       "1px solid #e5e7eb",
-    borderRadius: 16,
+    borderRadius: 14,
     overflow:
       "hidden",
     boxShadow:
@@ -4777,8 +4954,8 @@ const cardStyle: CSSProperties =
 const thStyle: CSSProperties =
   {
     padding:
-      "13px 14px",
-    fontSize: 12,
+      "10px 9px",
+    fontSize: 11,
     fontWeight: 800,
     color:
       "#64748b",
@@ -4791,10 +4968,12 @@ const thStyle: CSSProperties =
 const tdStyle: CSSProperties =
   {
     padding:
-      "14px",
-    fontSize: 13,
+      "10px 9px",
+    fontSize: 12,
     whiteSpace:
       "nowrap",
+    verticalAlign:
+      "middle",
   };
 
 const actionButton: CSSProperties =
@@ -4807,11 +4986,13 @@ const actionButton: CSSProperties =
       "#334155",
     borderRadius: 7,
     padding:
-      "7px 9px",
-    fontSize: 11,
+      "6px 8px",
+    fontSize: 10,
     fontWeight: 800,
     cursor:
       "pointer",
+    whiteSpace:
+      "nowrap",
   };
 
 const searchInputStyle: CSSProperties =
@@ -4820,11 +5001,11 @@ const searchInputStyle: CSSProperties =
     boxSizing:
       "border-box",
     padding:
-      "11px 13px",
+      "10px 12px",
     border:
       "1px solid #d1d5db",
     borderRadius: 9,
-    fontSize: 14,
+    fontSize: 13,
     background:
       "#ffffff",
   };
@@ -4832,14 +5013,14 @@ const searchInputStyle: CSSProperties =
 const selectStyle: CSSProperties =
   {
     padding:
-      "10px 13px",
+      "9px 12px",
     border:
       "1px solid #d1d5db",
     borderRadius: 9,
     background:
       "#ffffff",
-    fontSize: 14,
-    minHeight: 42,
+    fontSize: 13,
+    minHeight: 40,
   };
 
 const inputStyle: CSSProperties =
@@ -4848,7 +5029,7 @@ const inputStyle: CSSProperties =
     boxSizing:
       "border-box",
     padding:
-      "11px 12px",
+      "10px 11px",
     border:
       "1px solid #d1d5db",
     borderRadius: 8,
@@ -4863,7 +5044,7 @@ const textareaStyle: CSSProperties =
     boxSizing:
       "border-box",
     padding:
-      "11px 12px",
+      "10px 11px",
     border:
       "1px solid #d1d5db",
     borderRadius: 8,
@@ -4885,8 +5066,8 @@ const formLabelStyle: CSSProperties =
 
 const closeButton: CSSProperties =
   {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     flexShrink: 0,
     border: "none",
     background:
@@ -4894,7 +5075,7 @@ const closeButton: CSSProperties =
     color:
       "#64748b",
     borderRadius: 9,
-    fontSize: 24,
+    fontSize: 23,
     lineHeight: 1,
     cursor:
       "pointer",
