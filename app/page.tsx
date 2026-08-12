@@ -1414,6 +1414,78 @@ export default function Home() {
         }}
       >
         {/* =================================================
+            Header
+        ================================================= */}
+
+        <header
+          style={{
+            background: "#ffffff",
+            borderBottom:
+              "1px solid #e5e7eb",
+            position: "sticky",
+            top: 0,
+            zIndex: 50,
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 1500,
+              margin: "0 auto",
+              padding:
+                "13px 20px",
+              display: "flex",
+              justifyContent:
+                "space-between",
+              alignItems: "center",
+              gap: 14,
+            }}
+          >
+            <div
+              style={{
+                minWidth: 0,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 21,
+                  fontWeight: 900,
+                  whiteSpace:
+                    "nowrap",
+                  overflow:
+                    "hidden",
+                  textOverflow:
+                    "ellipsis",
+                }}
+              >
+                Equipment License
+              </div>
+
+              <div
+                style={{
+                  marginTop: 3,
+                  color: "#64748b",
+                  fontSize: 12,
+                }}
+              >
+                設備授權管理系統
+              </div>
+            </div>
+
+            <button
+              onClick={
+                openAddModal
+              }
+              style={{
+                ...primaryButton,
+                whiteSpace:
+                  "nowrap",
+              }}
+            >
+              ＋ 新增 License
+            </button>
+          </div>
+        </header>
+        {/* =================================================
             Error
         ================================================= */}
 
